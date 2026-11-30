@@ -265,7 +265,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             UPDIR,    KC_GRV , KC_LABK, KC_RABK, KC_MINS, KC_PIPE,
             TMUXESC,  KC_EXLM, KC_ASTR, KC_SLSH, KC_EQL,  KC_AMPR,
             TMUXPAST, KC_TILD, KC_PLUS, KC_LBRC, KC_RBRC, KC_PERC,
-                                       _______,  USRNAME, _______,
+                                       _______,  _______, _______,
                                                  XXXXXXX, XXXXXXX,
 
                      _______, _______,  _______, _______, _______, _______,
@@ -283,7 +283,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             XXXXXXX,  ARROW,   KC_CIRC, KC_LCBR, KC_RCBR, KC_DLR,
             TMUXPAST, TMUXESC, KC_GRV,  KC_LPRN, KC_RPRN, KC_HASH,
             CW_TOGG,  UPDIR,   KC_TILD, KC_LBRC, KC_RBRC, KC_PERC,
-                                        _______, KC_SPC,  KC_ENT,
+                                        KC_SPC,  KC_ENT,  _______,
                                                  _______, _______,
 
                      _______, _______, _______, _______, _______, _______,
@@ -301,7 +301,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             XXXXXXX, C(KC_Q), C(KC_W), C(KC_E), C(KC_R), C(KC_T),
             CLOSAPP, NAV_A,   NAV_S,   NAV_D,   NAV_F,   C(KC_G),
             XXXXXXX, C(KC_Z), C(KC_X), C(KC_C), C(KC_V), C(KC_B),
-                                       _______, XXXXXXX, KC_ENT,
+                                       XXXXXXX, KC_ENT,  _______,
                                                 _______, _______,
 
                      SELWBAK,   SELLINE, SELLUP,  SELWORD, XXXXXXX, QK_LLCK,
@@ -318,7 +318,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             QK_BOOT, KC_F12,  KC_F9,   KC_F8,   KC_F7,   DB_TOGG,
             QK_RBT,  KC_F11,  KC_F6,   KC_F5,   KC_F4,   XXXXXXX,
             EE_CLR,  KC_F10,  KC_F3,   KC_F2,   KC_F1,   RGBHRND,
-                                       _______, XXXXXXX, _______,
+                                       XXXXXXX, _______, _______,
                                                 _______, _______,
 
                      _______,  _______,  _______, _______, _______, _______,
@@ -334,7 +334,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
             XXXXXXX, KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, XXXXXXX,
             XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-                                       XXXXXXX, XXXXXXX, XXXXXXX,
+                                       XXXXXXX, XXXXXXX, _______,
                                                 XXXXXXX, XXXXXXX,
 
                      QK_RBT,  XXXXXXX, XXXXXXX, XXXXXXX, QK_BOOT, QK_LLCK,
@@ -350,14 +350,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             XXXXXXX, RBRC_q,  RBRC_w,  RBRC_e,  RBRC_r,  RBRC_t,
             XXXXXXX, RBRC_a,  RBRC_s,  RBRC_d,  RBRC_f,  RBRC_g,
             XXXXXXX, RBRC_z,  RBRC_x,  RBRC_c,  RBRC_v,  RBRC_b,
-                                       _______, XXXXXXX, _______,
+                                       XXXXXXX, XXXXXXX, _______,
                                                 _______, _______,
 
                      _______, _______, _______, _______, _______, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, KC_LSFT, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-                     _______, _______,
+                     KC_BSPC, _______,
                      _______
             ),
 

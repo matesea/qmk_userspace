@@ -342,13 +342,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             XXXXXXX, RBRC_q,  RBRC_w,  RBRC_e,  RBRC_r,  RBRC_t,
             XXXXXXX, RBRC_a,  RBRC_s,  RBRC_d,  RBRC_f,  RBRC_g,
             XXXXXXX, RBRC_z,  RBRC_x,  RBRC_c,  RBRC_v,  RBRC_b,
-                                                XXXXXXX, _______,
+                                                XXXXXXX, XXXXXXX,
 
                      _______, _______, _______, _______, _______, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, KC_LSFT, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-                     _______, _______
+                     XXXXXXX, XXXXXXX
             ),
 };
 
