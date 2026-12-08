@@ -346,8 +346,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
                      _______, _______, _______, _______, _______, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-                     XXXXXXX, KC_LSFT, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+                     XXXXXXX, KC_LSFT, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, XXXXXXX
             ),
 };
@@ -813,32 +813,23 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     // ctrl-<key> with single hand, mainly for tmux/vim
     // convert ctrl-<key> shortcuts to gui-<key> on MacOS
     case NAV_A:
-         if (process_tap(record,
-                     // isMacOS ? G(KC_A) :
-                     C(KC_A)))
+         if (process_tap(record, isMacOS ? G(KC_A) : C(KC_A)))
              return false;
          break;
     case NAV_S:
-         if (process_tap(record,
-                     // isMacOS ? G(KC_S) :
-                     C(KC_S)))
+         if (process_tap(record, isMacOS ? G(KC_S) : C(KC_S)))
              return false;
          break;
     case NAV_D:
-         if (process_tap(record,
-                     // isMacOS ? G(KC_D) :
-                     C(KC_D)))
+         if (process_tap(record, isMacOS ? G(KC_D) : C(KC_D)))
              return false;
          break;
 
     case NAV_F:
-         if (process_tap(record,
-                     // isMacOS ? G(KC_F) :
-                     C(KC_F)))
+         if (process_tap(record, isMacOS ? G(KC_F) : C(KC_F)))
              return false;
          break;
 
-    /*
     case C(KC_A) ... C(KC_Z):
         // convert ctrl-<key> shortcuts to gui-<key> on MacOS
         if (isMacOS && record->event.pressed) {
@@ -847,7 +838,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         }
         break;
-    */
 
     /*
     case HRM_REP:
