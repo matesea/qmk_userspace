@@ -185,7 +185,6 @@ enum keycode_aliases {
     HRM_COMM = LT(DIR, KC_COMM),
     HRM_DOT = LT(DIR, KC_DOT),
 
-    // HRM_REP  = LT(NAV, QK_REP),
     HRM_ENT  = LT(NAV, KC_ENT),
     HRM_BSPC = LT(SYM, KC_BSPC),
 
@@ -317,14 +316,14 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             QK_BOOT, KC_F12,  KC_F9,   KC_F8,   KC_F7,   DB_TOGG,
             QK_RBT,  KC_F11,  KC_F6,   KC_F5,   KC_F4,   XXXXXXX,
             XXXXXXX, KC_F10,  KC_F3,   KC_F2,   KC_F1,   RGBHRND,
-                                       XXXXXXX, _______, _______,
+                                       XXXXXXX, KC_ENT,  _______,
                                                 _______, _______,
 
                      _______, _______, _______, _______, _______, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-                     _______, _______,
+                     KC_BSPC, KC_SPC,
                      _______
             ),
 
@@ -405,6 +404,7 @@ void rgb_matrix_update_pwm_buffers(void);
 
 #if defined(COMBO_ENABLE)
 const uint16_t PROGMEM combo_cv[] = {KC_C, KC_V, COMBO_END};
+const uint16_t PROGMEM combo_hj[] = {KC_H, HRM_J, COMBO_END};
 const uint16_t PROGMEM combo_m_comm[] = {KC_M, HRM_COMM, COMBO_END};
 
 combo_t key_combos[] = {
@@ -567,13 +567,6 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t* record,
 #if defined(REPEAT_KEY_ENABLE)
 bool remember_last_key_user(uint16_t keycode, keyrecord_t* record,
                             uint8_t* remembered_mods) {
-    /*
-    // do not remember repeat key
-    switch (keycode) {
-        case HRM_REP:
-            return false;
-    }
-    */
 
     // Unpack tapping keycode for tap-hold keys.
     keycode = get_tap_keycode(keycode);
@@ -741,29 +734,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
   }
 
-#if 0
-  // XXX: import from oryx
-  // no MT(mouse key) on my keymap
-  switch (keycode) {
-  case QK_MODS ... QK_MODS_MAX:
-    // Mouse keys with modifiers work inconsistently across operating systems, this makes sure that modifiers are always
-    // applied to the mouse key that was pressed.
-    if (IS_MOUSE_KEYCODE(QK_MODS_GET_BASIC_KEYCODE(keycode)) || IS_CONSUMER_KEYCODE(QK_MODS_GET_BASIC_KEYCODE(keycode))) {
-    if (record->event.pressed) {
-        add_mods(QK_MODS_GET_MODS(keycode));
-        send_keyboard_report();
-        wait_ms(2);
-        register_code(QK_MODS_GET_BASIC_KEYCODE(keycode));
-        return false;
-      } else {
-        wait_ms(2);
-        del_mods(QK_MODS_GET_MODS(keycode));
-      }
-    }
-    break;
-  }
-#endif
-
   switch (keycode) {
     case APPPREV:
     case APPNEXT:
@@ -848,15 +818,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             return false;
         }
         break;
-
-    /*
-    case HRM_REP:
-        if (record->tap.count) {
-            repeat_key_invoke(&record->event);
-            return false;
-        }
-        break;
-    */
 
     case HRM_ENT:
       if (!record->tap.count)
