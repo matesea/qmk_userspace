@@ -2,8 +2,13 @@
 #include "version.h"
 #include "layout.h"
 
+
 #define MOON_LED_LEVEL LED_LEVEL
 #define ML_SAFE_RANGE SAFE_RANGE
+
+#ifndef COMMUNITY_MODULE_PALETTEFX_ENABLE
+#define LUMINO XXXXXXX
+#endif
 
 enum custom_keycodes {
   ARROW = ML_SAFE_RANGE,    // -> =>
@@ -149,7 +154,8 @@ enum {
     NAV,
     EXT,
     FN,
-    DIR,
+    LDIR,
+    RDIR,
 };
 
 enum keycode_aliases {
@@ -165,8 +171,8 @@ enum keycode_aliases {
     HRM_L    = LALT_T(KC_L),
     HRM_SCLN = RGUI_T(KC_SCLN),
 
-    HRM_COMM = LT(DIR, KC_COMM),
-    HRM_DOT  = LT(DIR, KC_DOT),
+    HRM_DOT  = LT(LDIR, KC_DOT),
+    HRM_X    = LT(RDIR, KC_X),
 
     HRM_ENT  = LT(NAV, KC_ENT),
     HRM_BSPC = LT(SYM, KC_BSPC),
@@ -197,13 +203,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
             KC_ESC,  KC_1,  KC_2,  KC_3,  KC_4,    KC_5,
             KC_TAB,  KC_Q,  KC_W,  KC_E,  KC_R,    KC_T,
             KC_UNDS, HRM_A, HRM_S, HRM_D, KC_F,    HRM_G,
-            SWIME,   KC_Z,  KC_X,  KC_C,  KC_V,    KC_B,
+            SWIME,   KC_Z,  HRM_X, KC_C,  KC_V,    KC_B,
                                           OSM_SFT, HRM_ENT,
 
                         KC_6,     KC_7,  KC_8,     KC_9,    KC_0,     KC_EQL,
                         KC_Y,     KC_U,  KC_I,     KC_O,    KC_P,     KC_MINS,
                         KC_H,     HRM_J, HRM_K,    HRM_L,   HRM_SCLN, KC_QUOT,
-                        KC_N,     KC_M,  HRM_COMM, HRM_DOT, KC_SLSH,  KC_BSLS,
+                        KC_N,     KC_M,  KC_COMM,  HRM_DOT, KC_SLSH,  KC_BSLS,
                         HRM_BSPC, KC_SPC
     ),
 
@@ -250,15 +256,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     // left-hand side SYM layer
     [SYM] = LAYOUT_LR(
-            _______,  _______, _______, _______, _______, _______,
-            XXXXXXX,  ARROW,   KC_CIRC, KC_LCBR, KC_RCBR, KC_DLR,
-            TMUXPAST, TMUXESC, KC_GRV,  KC_LPRN, KC_RPRN, KC_HASH,
-            CW_TOGG,  UPDIR,   KC_TILD, KC_LBRC, KC_RBRC, KC_PERC,
+            _______, _______,  _______, _______, _______, _______,
+            KC_GRV,  ARROW,    KC_CIRC, KC_LCBR, KC_RCBR, KC_DLR,
+            KC_TILD, TMUXESC,  KC_ASTR, KC_LPRN, KC_RPRN, KC_HASH,
+            CW_TOGG, TMUXPAST, UPDIR,   KC_LBRC, KC_RBRC, KC_PERC,
                                                  KC_SPC,  KC_ENT,
 
                      _______, _______, _______, _______, _______, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-                     MO(FN),  KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI, _______,
+                     XXXXXXX, KC_LSFT, KC_LCTL, KC_LALT, KC_LGUI, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      KC_BSPC, KC_SPC
 
@@ -275,9 +281,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
                      SELWBAK,   SELLINE, SELLUP,  SELWORD, XXXXXXX, QK_LLCK,
                      KC_HOME,   KC_PGDN, KC_PGUP, KC_END,  KC_INS,  KC_BRK,
-                     KC_LEFT,   KC_DOWN, KC_UP,   KC_RGHT, CW_TOGG, KC_PSCR,
+                     KC_LEFT,   KC_DOWN, KC_UP,   KC_RGHT, KC_BSPC, KC_PSCR,
                      G(KC_TAB), APPPREV, APPNEXT, KC_APP,  KC_DEL,  KC_SCRL,
-                     KC_BSPC,   KC_SPC
+                     MO(FN),   KC_SPC
      ),
 
     [FN] = LAYOUT_LR(
@@ -305,9 +311,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
      */
     [EXT] = LAYOUT_LR(
             _______, _______, _______, _______, _______, _______,
-            XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-            XXXXXXX, KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, XXXXXXX,
-            XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+            _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+            _______, KC_LGUI, KC_LALT, KC_LCTL, KC_LSFT, XXXXXXX,
+            _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                                                 MS_BTN2, MS_BTN1,
 
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QK_LLCK,
@@ -317,17 +323,31 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                      KC_BSPC, KC_SPC
             ),
 
-    [DIR] = LAYOUT_LR(
+    [LDIR] = LAYOUT_LR(
             _______, _______, _______, _______, _______, _______,
-            XXXXXXX, RBRC_q,  RBRC_w,  RBRC_e,  RBRC_r,  RBRC_t,
-            XXXXXXX, RBRC_a,  RBRC_s,  RBRC_d,  RBRC_f,  RBRC_g,
-            XXXXXXX, RBRC_z,  RBRC_x,  RBRC_c,  RBRC_v,  RBRC_b,
+            _______, RBRC_q,  RBRC_w,  RBRC_e,  RBRC_r,  RBRC_t,
+            _______, RBRC_a,  RBRC_s,  RBRC_d,  RBRC_f,  RBRC_g,
+            _______, RBRC_z,  RBRC_x,  RBRC_c,  RBRC_v,  RBRC_b,
                                                 XXXXXXX, XXXXXXX,
 
                      _______, _______, _______, _______, _______, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-                     XXXXXXX, KC_LSFT, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+                     XXXXXXX, KC_LSFT, KC_LCTL, XXXXXXX, XXXXXXX, _______,
+                     XXXXXXX, XXXXXXX
+            ),
+
+    [RDIR] = LAYOUT_LR(
+            _______, _______, _______, _______, _______, _______,
+            _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+            _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+            _______, XXXXXXX, XXXXXXX, KC_LCTL, KC_LSFT, XXXXXXX,
+                                                XXXXXXX, XXXXXXX,
+
+                     _______, _______, _______, _______, _______, _______,
+                     RBRC_y,  RBRC_u,  RBRC_i,  RBRC_o,  RBRC_p,  _______,
+                     RBRC_h,  RBRC_j,  RBRC_k,  RBRC_l,  XXXXXXX, _______,
+                     RBRC_n,  RBRC_m,  XXXXXXX, XXXXXXX, XXXXXXX, _______,
                      XXXXXXX, XXXXXXX
             ),
 };
@@ -335,7 +355,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 #if defined(COMBO_ENABLE)
 const uint16_t PROGMEM combo_cv[] = {KC_C, KC_V, COMBO_END};
 const uint16_t PROGMEM combo_hj[] = {KC_H, HRM_J, COMBO_END};
-const uint16_t PROGMEM combo_m_comm[] = {KC_M, HRM_COMM, COMBO_END};
+const uint16_t PROGMEM combo_m_comm[] = {KC_M, KC_COMM, COMBO_END};
 
 combo_t key_combos[] = {
     COMBO(combo_cv, CW_TOGG),
@@ -430,6 +450,7 @@ static void lighting_preset(uint8_t effect, uint8_t palette) {
 }
 #endif /* COMMUNITY_MODULE_PALETTEFX_ENABLE */
 
+#ifdef COMMUNITY_MODULE_NAVIGATOR_TRACKBALL_ENABLE
 extern bool set_scrolling;
 extern bool scroll_vertical_only;
 
@@ -440,6 +461,7 @@ void keyboard_post_init_user(void) {
 #endif
   scroll_vertical_only = true;
 }
+#endif
 
 #ifdef CHORDAL_HOLD
 const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
@@ -460,8 +482,20 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
 bool get_chordal_hold(
         uint16_t tap_hold_keycode, keyrecord_t* tap_hold_record,
         uint16_t other_keycode, keyrecord_t* other_record) {
-    /*
     switch (tap_hold_keycode) {
+        case HRM_DOT:
+            switch (other_keycode) {
+                case KC_M: case KC_COMM:
+                    return true;
+            }
+            break;
+        case HRM_X:
+            switch (other_keycode) {
+                case KC_C: case KC_V:
+                    return true;
+            }
+            break;
+    /*
         case HRM_A:
             switch (other_keycode) {
                 // gui+E: explorer/gui+R: run
@@ -470,16 +504,8 @@ bool get_chordal_hold(
                     return true;
             }
             break;
-        case HRM_Z:
-            switch (other_keycode) {
-                // mouse keys
-                case KC_C:
-                case KC_V:
-                    return true;
-            }
-            break;
-    }
     */
+    }
     return get_chordal_hold_default(tap_hold_record, other_record);
 }
 #endif  // CHORDAL_HOLD
@@ -515,19 +541,27 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t* record,
             /*
              * XXX: tried investigating proper FLOW_TAP_TERM with qmk module dave-thompson/lumberjack
              *      the most suitable value for me should be around 60ms
-             */
-            // case HRM_D: case HRM_K: // ctrl
-            //    return FLOW_TAP_TERM - 40; // 60ms
+            case HRM_D: case HRM_K:         // ctrl
+                return FLOW_TAP_TERM - 40; // 60ms
+            */
 
-            case HRM_COMM: case HRM_DOT:    // LT(DIR)
-            case HRM_G:                     // LT(EXT)
-                 return FLOW_TAP_TERM;      // 100ms
+            // LT(LDIR/RDIR)
+            case HRM_DOT:
+            case HRM_X:
+            // LT(EXT)
+            case HRM_G:
+                 return FLOW_TAP_TERM;
 
-            case HRM_A: case HRM_SCLN:      // gui
+            // GUI
+            case HRM_A:
+            case HRM_SCLN:
                  if (isMacOS)
-                     return FLOW_TAP_TERM;  // 100ms
-            case HRM_S: case HRM_L:         // alt
-                return FLOW_TAP_TERM + 50;  // 150ms
+                     return FLOW_TAP_TERM;
+                return FLOW_TAP_TERM + 50;
+            // ALT
+            case HRM_S:
+            case HRM_L:
+                return FLOW_TAP_TERM + 50;
         }
     }
     return 0;
@@ -756,10 +790,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
         return false;
 
-    case HRM_COMM:
-         add_mod_when_held(record, MOD_BIT_LALT);
-         break;
-
     // ctrl-<key> with single hand, mainly for tmux/vim
     // convert ctrl-<key> shortcuts to gui-<key> on MacOS
     case NAV_A:
@@ -805,13 +835,13 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 #endif
         switch (keycode) {
           case RBRC_a ... RBRC_z:
-              if (alt && shift)
+              if (ctrl && shift)
                   keycode += LBRC_A - RBRC_a;
-              else if (alt)
+              else if (ctrl)
                   keycode += LBRC_a - RBRC_a;
               else if (shift)
                   keycode += RBRC_A - RBRC_a;
-              del_mods(MOD_MASK_SA);
+              del_mods(MOD_MASK_CS);
 #ifdef REPEAT_KEY_ENABLE
               set_last_keycode(keycode);
 #endif
