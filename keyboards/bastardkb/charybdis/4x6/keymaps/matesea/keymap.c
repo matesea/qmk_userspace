@@ -34,7 +34,10 @@ enum custom_keycodes {
   APPNEXT, // swap forground app to next
   RGBHRND, // random select effect
 
-  // dummy keycode for C(KC_A)/C(KC_S)/C(KC_D)/C(KC_F)
+  // dummy tap keycodes for NAV_A..NAV_F mod-taps (tap: ctrl/gui-<key>).
+  // Kept distinct from KC_A/... so NAV_x != HRM_x and the NAV keys don't
+  // inherit the home-row-mod per-key settings. Only the low byte survives in
+  // a mod-tap, so the tap action must always be handled in process_record_user.
   CA,
   CS,
   CD,
@@ -159,6 +162,10 @@ enum custom_keycodes {
 
   KEYSTR_MAX = TMUXPAST,
 };
+
+_Static_assert(LBRC_A - LBRC_a == 26 && RBRC_a - LBRC_a == 52 &&
+               RBRC_A - LBRC_a == 78 && RBRC_Z - LBRC_a == 103,
+               "LBRC/RBRC keycodes must be contiguous: [a-z, [A-Z, ]a-z, ]A-Z");
 
 struct keystring_t {
     const char *str;
@@ -675,18 +682,10 @@ uint16_t get_alt_repeat_key_keycode_user(uint16_t keycode, uint8_t mods) {
         }
     }
     switch (keycode) {
-        /* reverse vim navigation */
-        case LBRC_A ... LBRC_Z:
-            return keycode - LBRC_A + RBRC_A;
-
-        case RBRC_A ... RBRC_Z:
-            return keycode - RBRC_A + LBRC_A;
-
-        case LBRC_a ... LBRC_z:
-            return keycode - LBRC_a + RBRC_a;
-
-        case RBRC_a ... RBRC_z:
-            return keycode - RBRC_a + LBRC_a;
+        /* reverse vim navigation: [x <=> ]x (LBRC_* and RBRC_* are 52 apart) */
+        case LBRC_a ... RBRC_Z:
+            return (keycode < RBRC_a) ? keycode + (RBRC_a - LBRC_a)
+                                      : keycode - (RBRC_a - LBRC_a);
     }
     return KC_TRNS;
 }
@@ -746,6 +745,20 @@ __attribute__((weak)) bool add_mod_when_held(keyrecord_t *record, uint8_t mod) {
     return true;
 }
 
+// ctrl-<key> on Windows/Linux, gui-<key> on MacOS
+#define CTL_OR_GUI(kc) (isMacOS ? G(kc) : C(kc))
+
+// register/unregister ctrl-<key> (gui-<key> on MacOS) following the key event
+// always returns false (event handled)
+static bool send_ctl_or_gui(uint16_t kc, keyrecord_t *record) {
+    const uint16_t k = CTL_OR_GUI(kc);
+    if (record->event.pressed)
+        register_code16(k);
+    else
+        unregister_code16(k);
+    return false;
+}
+
 #if  defined(STATUS_LED_4) && !defined(NO_ACTION_ONESHOT)
 // LED 4 indicate OSM_SFT status
 void oneshot_mods_changed_user(uint8_t mods) {
@@ -779,6 +792,10 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 
 static void send_string_delay_mods(const char* buf, uint8_t mods, uint32_t delay) {
     clear_mods();
+    clear_weak_mods();
+#ifndef NO_ACTION_ONESHOT
+    clear_oneshot_mods();
+#endif
     SEND_STRING_DELAY(buf, delay);
     set_mods(mods);
 }
@@ -786,7 +803,11 @@ static void send_string_delay_mods(const char* buf, uint8_t mods, uint32_t delay
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
 
   const uint8_t mods = get_mods();
-  const uint8_t all_mods = (mods | get_weak_mods());
+  const uint8_t all_mods = (mods | get_weak_mods()
+#ifndef NO_ACTION_ONESHOT
+          | get_oneshot_mods()
+#endif
+          );
   const uint8_t layer = read_source_layers_cache(record->event.key);
 
   dlog_record(keycode, record);
@@ -859,33 +880,17 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         }
         return false;
 
-    // ctrl-<key> with single hand, mainly for tmux/vim
     // convert ctrl-<key> shortcuts to gui-<key> on MacOS
-    case NAV_A:
-         if (process_tap(record, isMacOS ? G(KC_A) : C(KC_A)))
-             return false;
-         break;
-    case NAV_S:
-         if (process_tap(record, isMacOS ? G(KC_S) : C(KC_S)))
-             return false;
-         break;
-    case NAV_D:
-         if (process_tap(record, isMacOS ? G(KC_D) : C(KC_D)))
-             return false;
-         break;
-
-    case NAV_F:
-         if (process_tap(record, isMacOS ? G(KC_F) : C(KC_F)))
-             return false;
-         break;
+    // tap is sent as a complete tap: chordal hold can settle it as a tap while
+    // the key is still physically held, so don't keep the key registered
+    case NAV_A: if (process_tap(record, CTL_OR_GUI(KC_A))) return false; break;
+    case NAV_S: if (process_tap(record, CTL_OR_GUI(KC_S))) return false; break;
+    case NAV_D: if (process_tap(record, CTL_OR_GUI(KC_D))) return false; break;
+    case NAV_F: if (process_tap(record, CTL_OR_GUI(KC_F))) return false; break;
 
     case C(KC_A) ... C(KC_Z):
-        // convert ctrl-<key> shortcuts to gui-<key> on MacOS
-        if (isMacOS && record->event.pressed) {
-            keycode = QK_MODS_GET_BASIC_KEYCODE(keycode);
-            tap_code16_delay(G(keycode), TAP_CODE_DELAY);
-            return false;
-        }
+        if (isMacOS)
+            return send_ctl_or_gui(QK_MODS_GET_BASIC_KEYCODE(keycode), record);
         break;
 
     case HRM_ENT:
@@ -927,27 +932,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
                   (alt ? "<->" : "->"), mods, 0);
           return false;
 
-        case LBRC_a ... LBRC_z:
+        case LBRC_a ... RBRC_Z:
           {
-              const char buf[] = {'[', ((keycode - LBRC_a) + 'a'), '\0'};
-              send_string_delay_mods(buf, mods, TAP_CODE_DELAY);
-          }
-          return false;
-        case RBRC_a ... RBRC_z:
-          {
-              const char buf[] = {']', ((keycode - RBRC_a) + 'a'), '\0'};
-              send_string_delay_mods(buf, mods, TAP_CODE_DELAY);
-          }
-          return false;
-        case LBRC_A ... LBRC_Z:
-          {
-              const char buf[] = {'[', ((keycode - LBRC_A) + 'A'), '\0'};
-              send_string_delay_mods(buf, mods, TAP_CODE_DELAY);
-          }
-          return false;
-        case RBRC_A ... RBRC_Z:
-          {
-              const char buf[] = {']', ((keycode - RBRC_A) + 'A'), '\0'};
+              // enum order: LBRC_a-z, LBRC_A-Z, RBRC_a-z, RBRC_A-Z (26 each)
+              const uint8_t idx = keycode - LBRC_a;
+              const char buf[] = {
+                  (idx < 2 * 26) ? '[' : ']',
+                  (idx % 26) + (((idx / 26) & 1) ? 'A' : 'a'),
+                  '\0'};
               send_string_delay_mods(buf, mods, TAP_CODE_DELAY);
           }
           return false;
