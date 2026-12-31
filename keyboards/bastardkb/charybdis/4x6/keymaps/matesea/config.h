@@ -74,7 +74,8 @@
 // #define NO_ALT_REPEAT_KEY
 
 #ifdef COMBO_ENABLE
-#define COMBO_TERM 50
+// reduce combo term to avoid misfire
+#define COMBO_TERM 25
 #endif
 #define USB_SUSPEND_WAKEUP_DELAY 0
 #define LAYER_STATE_8BIT

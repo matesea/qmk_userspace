@@ -617,9 +617,9 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t* record,
             /*
              * XXX: tried investigating proper FLOW_TAP_TERM with qmk module dave-thompson/lumberjack
              *      the most suitable value for me should be around 60ms
-            case HRM_D: case HRM_K:         // ctrl
-               return FLOW_TAP_TERM - 40;   // 60ms
             */
+            case HRM_D: case HRM_K:         // ctrl
+               return FLOW_TAP_TERM - 25;   // 75ms
 
             // LT(LDIR/RDIR)
             case HRM_DOT:
