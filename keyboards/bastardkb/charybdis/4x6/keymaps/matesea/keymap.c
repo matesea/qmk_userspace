@@ -290,10 +290,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     // left-hand side SYM layer
     [SYM] = LAYOUT_LR(
-            _______, _______,  _______, _______, _______, _______,
-            KC_GRV,  ARROW,    KC_CIRC, KC_LCBR, KC_RCBR, KC_DLR,
-            KC_TILD, TMUXESC,  KC_ASTR, KC_LPRN, KC_RPRN, KC_HASH,
-            CW_TOGG, TMUXPAST, UPDIR,   KC_LBRC, KC_RBRC, KC_PERC,
+            _______,  _______, _______, _______, _______, _______,
+            TMUXPAST, ARROW,   KC_CIRC, KC_LCBR, KC_RCBR, KC_DLR,
+            TMUXESC,  KC_TILD, KC_ASTR, KC_LPRN, KC_RPRN, KC_HASH,
+            CW_TOGG,  KC_GRV,  UPDIR,   KC_LBRC, KC_RBRC, KC_PERC,
                                         KC_SPC,  KC_ENT,  _______,
                                                  _______, _______,
 
